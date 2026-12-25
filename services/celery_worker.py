@@ -28,19 +28,19 @@ celery_app = Celery(
 )
 
 
-# Celery Beat : intervalle configurable (en secondes).
-intervalle_veille = float(os.getenv("VEILLE_INTERVAL_SECONDS", "900"))
-if intervalle_veille <= 0:
-    raise ValueError("VEILLE_INTERVAL_SECONDS doit être positif")
+# # Celery Beat : intervalle configurable (en secondes).
+# intervalle_veille = float(os.getenv("VEILLE_INTERVAL_SECONDS", "900"))
+# if intervalle_veille <= 0:
+#     raise ValueError("VEILLE_INTERVAL_SECONDS doit être positif")
 
-celery_app.conf.timezone = "Africa/Casablanca"
-celery_app.conf.beat_schedule = {
-    "veille-automatique-marches-publics": {
-        "task": "services.celery_worker.tache_veille_automatique",
-        "schedule": intervalle_veille,
-        "options": {"expires": intervalle_veille},
-    },
-}
+# celery_app.conf.timezone = "Africa/Casablanca"
+# celery_app.conf.beat_schedule = {
+#     "veille-automatique-marches-publics": {
+#         "task": "services.celery_worker.tache_veille_automatique",
+#         "schedule": intervalle_veille,
+#         "options": {"expires": intervalle_veille},
+#     },
+# }
 
 
 @celery_app.task
@@ -97,7 +97,7 @@ def executer_scraping(id_profil=None, automatique=False):
             page.locator("#contenu").get_by_role("button", name="Se connecter").click()
             page.wait_for_timeout(3000)
 
-            urls_offres = recuperer_urls_offres(page, limite=10)
+            urls_offres = recuperer_urls_offres(page, limite=1)
             if not urls_offres:
                 print("⚠️ Aucune offre trouvée à scraper.")
                 browser.close()
@@ -198,6 +198,13 @@ def executer_scraping(id_profil=None, automatique=False):
                             print(f"   ⚠️ Échec envoi email à {item['email']} : {e}")
 
                     db.commit()
+
+                    # --- AJOUTER CES 3 LIGNES ICI ---
+                    if not dce_existant:
+                        print("🛑 1 seul DCE téléchargé, arrêt du scraping de test.")
+                        break
+                    # -------------------------------
+
                 except Exception as e:
                     db.rollback()
                     print(f"❌ Erreur sur {url_offre} : {e}")

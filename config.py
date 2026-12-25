@@ -47,6 +47,9 @@ class Settings:
     OLLAMA_HOST: str = os.getenv("OLLAMA_HOST", "http://localhost:11434")
     OLLAMA_MODEL: str = os.getenv("OLLAMA_MODEL", "llama3.2:3b")
 
+    GROQ_API_KEY: str = os.environ["GROQ_API_KEY"]
+    GROQ_MODEL: str = os.environ["GROQ_MODEL"]
+
 settings = Settings()
 
 os.makedirs(settings.DOSSIER_TELECHARGEMENT, exist_ok=True)

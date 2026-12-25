@@ -12,7 +12,7 @@ class SourceChamp(BaseModel):
 
 
 class DonneesExtraitesLLM(BaseModel):
-    """Schéma strict envoyé au LLM (sans sources, calculées de façon déterministe)."""
+    """Extraction 1 : schéma court et strict pour les finances et délais (inchangé)."""
 
     budget_estime: float | None = Field(
         None, description="Montant estime du marche, en nombre (ex: 1200000)"
@@ -41,7 +41,44 @@ class DonneesExtraitesLLM(BaseModel):
         return self.delai_valeur * facteur
 
 
-class DonneesExtraites(DonneesExtraitesLLM):
+class DetailsComplementairesLLM(BaseModel):
+    """Extraction 2 : clauses générales + check-list structurée des pièces à fournir."""
+
+    description_marche: str | None = None
+    maitre_ouvrage: str | None = None
+    conditions_participation: list[str] | None = None
+    qualifications_exigees: list[str] | None = None
+    references_exigees: list[str] | None = None
+    exigences_techniques: list[str] | None = None
+    moyens_humains_exiges: list[str] | None = None
+    moyens_materiels_exiges: list[str] | None = None
+    livrables_attendus: list[str] | None = None
+    documents_a_fournir: list[str] | None = None
+    dossier_administratif: list[str] | None = None
+    dossier_technique: list[str] | None = None
+    offre_financiere: list[str] | None = None
+    criteres_evaluation: list[str] | None = None
+    modalites_paiement: str | None = None
+    modalites_depot: str | None = None
+    date_visite_lieux: str | None = None
+    penalites_retard: str | None = None
+
+
+class PiecesAFournirLLM(BaseModel):
+    """Extraction 3 dédiée uniquement aux pièces exigées dans le Règlement de Consultation."""
+
+    dossier_administratif: list[str] | None = Field(
+        None, description="Pièces du dossier administratif (déclaration sur l'honneur, attestation fiscale, CNSS, caution provisoire, statuts...)"
+    )
+    dossier_technique: list[str] | None = Field(
+        None, description="Pièces du dossier technique (moyens humains, CV, matériel, attestations de référence, certificats...)"
+    )
+    offre_financiere: list[str] | None = Field(
+        None, description="Pièces de l'offre financière (acte d'engagement, bordereau des prix, détail estimatif...)"
+    )
+
+
+class DonneesExtraites(DonneesExtraitesLLM, DetailsComplementairesLLM):
     sources: dict[str, SourceChamp] = Field(
         default_factory=dict,
         description="Traçabilité par champ : numéro de page et extrait source",

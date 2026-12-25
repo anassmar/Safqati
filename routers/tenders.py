@@ -6,7 +6,11 @@ from database import get_db
 from models import Tender , CompanyAccount , TenderDocuments , Company , Alert
 from schemas import TenderResponse
 from services.celery_worker import tache_scraping_asynchrone ,  tache_scraping_asynchrone, tache_parsing_asynchrone
-
+from services.celery_worker import (
+    tache_scraping_asynchrone,
+    tache_parsing_asynchrone,
+    tache_analyser_dce_en_attente,
+)
 
 router = APIRouter(prefix="/api", tags=["Offres & Scraping"])
 
@@ -65,5 +69,29 @@ def declencher_parsing(
 
     return {
         "message": "Préparation des DCE lancée",
+        "task_id": tache.id
+    }
+
+
+
+@router.post("/tenders/analyser-en-attente", status_code=202)
+def declencher_analyse_en_attente(
+    current_user: CompanyAccount = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    company = db.query(Company).filter(
+        Company.id_compte == current_user.id_compte
+    ).first()
+
+    if not company:
+        raise HTTPException(
+            status_code=404,
+            detail="Profil entreprise introuvable"
+        )
+
+    tache = tache_analyser_dce_en_attente.delay()
+
+    return {
+        "message": "Analyse IA des DCE lancée",
         "task_id": tache.id
     }

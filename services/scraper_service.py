@@ -23,7 +23,6 @@ def nettoyer_montant(texte):
     except ValueError:
         return 0.0
 
-
 def recuperer_urls_offres(page, limite=5):
     print(f"🔍 Scan de la page des marchés : {settings.URL_RECHERCHE}")
     page.goto(settings.URL_RECHERCHE)
